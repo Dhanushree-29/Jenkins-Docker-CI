@@ -2,7 +2,13 @@
 pipeline {
     agent any
 
+    environment {
+        PYTHON = 'C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
+        IMAGE_NAME = 'my-python-app'
+    }
+
     stages {
+
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -12,32 +18,33 @@ pipeline {
 
         stage('Check Python') {
             steps {
-                bat 'python --version'
+                bat '"%PYTHON%" --version'
+                bat '"%PYTHON%" -m pip --version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                bat 'python -m pip install --upgrade pip'
-                bat 'python -m pip install -r requirements.txt'
+                bat '"%PYTHON%" -m pip install --upgrade pip'
+                bat '"%PYTHON%" -m pip install -r requirements.txt'
             }
         }
 
         stage('Run Python Script') {
             steps {
-                bat 'python app.py'
+                bat '"%PYTHON%" app.py'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t my-python-app:latest .'
+                bat 'docker build -t %IMAGE_NAME%:latest .'
             }
         }
 
         stage('Verify Docker Image') {
             steps {
-                bat 'docker images my-python-app'
+                bat 'docker images %IMAGE_NAME%'
             }
         }
     }
