@@ -6,7 +6,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/Dhanushree-29/Jenkins-Docker-CI'
+                    url: 'https://github.com/Dhanushree-29/Jenkins-Docker-CI.git'
             }
         }
 
@@ -18,6 +18,7 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
+                bat 'python -m pip install --upgrade pip'
                 bat 'python -m pip install -r requirements.txt'
             }
         }
@@ -30,8 +31,29 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t my-python-app .'
+                bat 'docker build -t my-python-app:latest .'
             }
+        }
+
+        stage('Verify Docker Image') {
+            steps {
+                bat 'docker images my-python-app'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+            echo 'Docker image my-python-app:latest created.'
+        }
+
+        failure {
+            echo 'Pipeline failed. Please check the Jenkins console output.'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution finished.'
         }
     }
 }
